@@ -1,0 +1,86 @@
+<resources>
+    <string name="appName">OdinTools</string>
+    <string name="xbox">Xbox</string>
+    <string name="odin">Odin</string>
+    <string name="disconnect">断开连接</string>
+    <string name="controllerStyle">手柄样式</string>
+    <string name="unknown">未知</string>
+    <string name="l2r2mode">L2/R2 模式</string>
+    <string name="analog">模拟</string>
+    <string name="digital">数字</string>
+    <string name="both">两者</string>
+    <string name="perfMode">性能模式</string>
+    <string name="standard">标准</string>
+    <string name="performance">性能</string>
+    <string name="highPerformance">高性能</string>
+    <string name="fanMode">风扇模式</string>
+    <string name="fanOff">关闭</string>
+    <string name="quiet">安静</string>
+    <string name="smart">智能</string>
+    <string name="sport">运动</string>
+    <string name="topBarVersions">设备版本：\n应用版本：</string>
+
+    <string name="quickSettings">快捷设置</string>
+    <string name="controllerStyleDesc">选择在“手柄样式”快捷设置磁贴中循环切换的模式。</string>
+    <string name="l2r2modeDesc">选择在“L2/R2 模式”快捷设置磁贴中循环切换的模式。</string>
+
+    <string name="buttons">按键</string>
+    <string name="singlePressHome">单击 Home 键</string>
+    <string name="singlePressHomeDescription">启用后，只需单击 Home 键即可返回主屏幕，无需双击。</string>
+
+    <string name="warning">警告</string>
+    <string name="incompatibleDevice">本应用专为 AYN Odin 2 开发。在不兼容的设备上运行可能导致损坏。本应用作者对由此造成的任何损害不承担责任！</string>
+    <string name="pServerNotAvailable">应用无法访问你的设备设置。这可能是近期固件更新导致功能变更所致。如有可能，将在后续更新中修复。目前该应用无法使用，抱歉！</string>
+    <string name="accept">接受</string>
+    <string name="close">关闭应用</string>
+    <string name="closeButSad">关闭应用 😢</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="delete">删除</string>
+
+    <string name="saturation">显示饱和度</string>
+    <string name="display">显示</string>
+    <string name="saturationDescription">更改显示的饱和度。重启后仍会重新应用。默认值为 1.0。</string>
+
+    <string name="videoOutputOverride">外接覆盖</string>
+    <string name="videoOutputOverrideDescription">连接外部显示器时设置覆盖项。关闭以停用。</string>
+
+    <string name="a11yDescription">OdinTools 使用此权限检测正在运行的应用，以便动态切换按键设置。</string>
+
+    <string name="appOverrides">应用覆盖</string>
+    <string name="appOverridesDescription">为每个应用设置覆盖项。关闭以全局禁用应用覆盖。</string>
+    <string name="addOverride">添加应用覆盖</string>
+    <string name="deleteOverride">删除覆盖</string>
+    <string name="deleteConfirm">确定要删除此项目吗？</string>
+    <string name="noChange">不更改</string>
+    <string name="noOverrideCandidates">你已为所有应用添加了覆盖</string>
+    <string name="fanModeRequired">设置性能模式时必须指定风扇模式</string>
+    <string name="overrideDelay">覆盖延迟</string>
+    <string name="overrideDelayDescription">将覆盖应用延迟 0.5 秒。如果应用在应用覆盖时崩溃，此选项可能有帮助。</string>
+    <string name="searchApp">搜索</string>
+    <string name="noMatches">无匹配结果。</string>
+
+    <string name="haptics">触觉反馈</string>
+    <string name="vibrationStrength">振动强度</string>
+    <string name="vibrationStrengthDescription">调整振动与触觉反馈的最大强度。关闭以禁用振动。</string>
+
+    <string name="remapButton">重新映射按键</string>
+    <string name="remapButtonDescription">将按键重新映射为其他键码</string>
+    <string name="m1Button">M1 按键</string>
+    <string name="m2Button">M2 按键</string>
+    <string name="pressAnyButton">按下任意按键</string>
+    <string name="setDefault">设为默认</string>
+
+    <string name="battery">电池</string>
+    <string name="chargeLimit">充电上限</string>
+    <string name="chargeLimitDescription">启用后，将在指定的电量水平启动充电分离。</string>
+    <string name="chargeLimitPreferenceDialogOffAt">在 %1$d%&#37; 时关闭</string>
+    <string name="chargeLimitPreferenceDialogOnAt">在 %1$d%&#37; 时开启</string>
+    <string name="chargeLimitPreferenceDialogDescription">
+        充电分离意味着电力直接供给设备，绕过电池。
+        请注意，如果电源功率不足，将会出现电池掉电。
+    </string>
+    <string name="debug">调试</string>
+    <string name="dumpLogToFile">导出日志到文件</string>
+    <string name="dumpLogToFileDescription">将日志输出导出到内部存储中的文本文件。</string>
+</resources>
