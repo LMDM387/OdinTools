@@ -6,7 +6,7 @@ Collection of utilities for the AYN Odin 2.
 
 Fork By: **[OdinTools-1.3.1](https://github.com/langerhans/OdinTools/releases/latest)**
 
-Latest release: **[1.3.2](https://github.com/langerhans/OdinTools/releases/latest)**
+Latest release: **[1.3.2](https://github.com/LMDM387/OdinTools/releases/latest)**
 
 This version has a different signature from the original one. You need to uninstall the original version before installing this one.
 
