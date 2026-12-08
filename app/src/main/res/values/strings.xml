@@ -33,7 +33,7 @@
     <string name="pServerNotAvailable">The app can\'t access your device settings. This might be caused by a change of functionality in a recent firmware update. If possible this will be fixed in an update. For now, the app can\'t be used. Sorry!</string>
     <string name="accept">Accept</string>
     <string name="close">Close app</string>
-    <string name="closeButSad">Close app 😢</string>
+    <string name="closeButSad">Close app 馃槩</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
@@ -71,6 +71,17 @@
     <string name="m1Button">M1 button</string>
     <string name="m2Button">M2 button</string>
     <string name="pressAnyButton">Press any button</string>
+    <string name="screenshot">Screenshot</string>
+    <string name="switchApp">Switch app</string>
+    <string name="buttonAction">Button action</string>
+    <string name="buttonActionDescription">Choose what this button does</string>
+    <string name="actionNone">No action</string>
+    <string name="actionCustom">Custom key code…</string>
+    <string name="screenshotSaved">Screenshot saved</string>
+    <string name="screenshotFailed">Screenshot failed</string>
+    <string name="screenshotFailedText">Could not capture the screen</string>
+    <string name="screenshotChannelName">Screenshots</string>
+    <string name="screenshotChannelDescription">Notifications when a screenshot is saved</string>
     <string name="setDefault">Set Default</string>
 
     <string name="battery">Battery</string>

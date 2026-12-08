@@ -55,10 +55,12 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import de.langerhans.odintools.R
 import de.langerhans.odintools.main.CheckboxPreferenceUiModel
+import de.langerhans.odintools.models.ButtonAction
 import de.langerhans.odintools.models.ControllerStyle
 import de.langerhans.odintools.models.L2R2Style
 import de.langerhans.odintools.ui.theme.Typography
@@ -306,6 +308,43 @@ fun VibrationPreferenceDialog(initialValue: Int, onCancel: () -> Unit, onSave: (
             )
         }
     })
+}
+
+@Composable
+fun ButtonActionDialog(currentAction: String, onSelect: (ButtonAction) -> Unit, onDismiss: () -> Unit) {
+    val options = listOf(
+        ButtonAction.NONE to R.string.actionNone,
+        ButtonAction.SCREENSHOT to R.string.screenshot,
+        ButtonAction.APP_SWITCH to R.string.switchApp,
+        ButtonAction.CUSTOM to R.string.actionCustom,
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = stringResource(id = R.string.buttonAction))
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                options.forEach { (action, labelRes) ->
+                    TextButton(
+                        onClick = { onSelect(action) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = stringResource(id = labelRes) +
+                                if (action.id == currentAction) "  ✓" else "",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Start,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            DialogButton(text = stringResource(id = R.string.cancel), onClick = onDismiss)
+        },
+    )
 }
 
 @Composable

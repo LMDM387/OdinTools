@@ -38,6 +38,9 @@ data class MainUiModel(
     val currentButtonSetting: String = "",
     val currentButtonKeyCode: Int = 0,
 
+    val showButtonActionDialog: Boolean = false,
+    val currentButtonAction: String = "",
+
     val showChargeLimitDialog: Boolean = false,
     val chargeLimitEnabled: Boolean = false,
     val currentChargeLimit: ClosedRange<Int> = 20..80,

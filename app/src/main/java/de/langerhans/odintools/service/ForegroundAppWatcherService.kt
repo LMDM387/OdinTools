@@ -3,20 +3,25 @@ package de.langerhans.odintools.service
 import android.accessibilityservice.AccessibilityService
 import android.content.IntentFilter
 import android.database.ContentObserver
+import android.media.MediaScannerConnection
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import dagger.hilt.android.AndroidEntryPoint
 import de.langerhans.odintools.data.AppOverrideDao
 import de.langerhans.odintools.data.AppOverrideEntity
 import de.langerhans.odintools.data.SharedPrefsRepo
+import de.langerhans.odintools.models.ButtonAction
 import de.langerhans.odintools.models.ControllerStyle
 import de.langerhans.odintools.models.ControllerStyle.Unknown
 import de.langerhans.odintools.models.FanMode
 import de.langerhans.odintools.models.L2R2Style
 import de.langerhans.odintools.models.PerfMode
 import de.langerhans.odintools.tools.BatteryLevelReceiver
+import de.langerhans.odintools.tools.ScreenshotNotifier
 import de.langerhans.odintools.tools.ShellExecutor
 import de.langerhans.odintools.tools.VideoOutputReceiver
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +29,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -189,6 +197,58 @@ class ForegroundAppWatcherService @Inject constructor() : AccessibilityService()
         // Nothing here
     }
 
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        val action = when (event.keyCode) {
+            prefs.m1KeyCode -> ButtonAction.getById(prefs.m1Action)
+            prefs.m2KeyCode -> ButtonAction.getById(prefs.m2Action)
+            else -> return false
+        }
+        return when (action) {
+            ButtonAction.SCREENSHOT -> {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    takeScreenshot()
+                }
+                true
+            }
+            ButtonAction.APP_SWITCH -> {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    performGlobalAction(GLOBAL_ACTION_RECENTS)
+                }
+                true
+            }
+            else -> false
+        }
+    }
+
+    private var lastScreenshotAt = 0L
+
+    private fun takeScreenshot() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastScreenshotAt < SCREENSHOT_DEBOUNCE_MS) return
+        lastScreenshotAt = now
+
+        scope.launch {
+            val directory = "/sdcard/Pictures/Screenshots"
+            val fileName = "OdinTools_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date()) + ".png"
+            val path = "$directory/$fileName"
+            val result = executor.executeAsRoot(
+                "mkdir -p $directory; screencap -p $path; test -f $path && echo OK",
+            )
+            val saved = result.getOrNull()?.contains("OK") == true
+            if (saved) {
+                MediaScannerConnection.scanFile(
+                    applicationContext,
+                    arrayOf(path),
+                    arrayOf("image/png"),
+                ) { _, uri ->
+                    ScreenshotNotifier.notifySaved(applicationContext, uri, fileName)
+                }
+            } else {
+                ScreenshotNotifier.notifyFailed(applicationContext)
+            }
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
 
@@ -244,5 +304,6 @@ class ForegroundAppWatcherService @Inject constructor() : AccessibilityService()
         )
 
         const val OVERRIDE_DELAY = 500L
+        private const val SCREENSHOT_DEBOUNCE_MS = 800L
     }
 }

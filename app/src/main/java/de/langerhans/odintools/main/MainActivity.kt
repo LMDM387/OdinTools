@@ -31,6 +31,7 @@ import de.langerhans.odintools.appsettings.AppOverrideListScreen
 import de.langerhans.odintools.appsettings.AppOverridesScreen
 import de.langerhans.odintools.tools.DeviceType.ODIN2
 import de.langerhans.odintools.tools.SettingsRepo
+import de.langerhans.odintools.ui.composables.ButtonActionDialog
 import de.langerhans.odintools.ui.composables.ChargeLimitPreferenceDialog
 import de.langerhans.odintools.ui.composables.CheckBoxDialogPreference
 import de.langerhans.odintools.ui.composables.NotAnOdinDialog
@@ -137,6 +138,14 @@ fun SettingsScreen(viewModel: MainViewModel = hiltViewModel(), navigateToOverrid
         )
     }
 
+    if (uiState.showButtonActionDialog) {
+        ButtonActionDialog(
+            currentAction = uiState.currentButtonAction,
+            onSelect = { viewModel.selectButtonAction(it) },
+            onDismiss = { viewModel.buttonActionDialogDismissed() },
+        )
+    }
+
     if (uiState.showRemapButtonDialog) {
         RemapButtonDialog(
             initialValue = uiState.currentButtonKeyCode,
@@ -216,16 +225,16 @@ fun SettingsScreen(viewModel: MainViewModel = hiltViewModel(), navigateToOverrid
                 TriggerPreference(
                     icon = R.drawable.ic_gamepad,
                     title = R.string.m1Button,
-                    description = R.string.remapButtonDescription,
+                    description = R.string.buttonActionDescription,
                 ) {
-                    viewModel.remapButtonClicked(SettingsRepo.KEY_CUSTOM_M1_VALUE)
+                    viewModel.buttonActionClicked(SettingsRepo.KEY_CUSTOM_M1_VALUE)
                 }
                 TriggerPreference(
                     icon = R.drawable.ic_gamepad,
                     title = R.string.m2Button,
-                    description = R.string.remapButtonDescription,
+                    description = R.string.buttonActionDescription,
                 ) {
-                    viewModel.remapButtonClicked(SettingsRepo.KEY_CUSTOM_M2_VALUE)
+                    viewModel.buttonActionClicked(SettingsRepo.KEY_CUSTOM_M2_VALUE)
                 }
             }
             SettingsHeader(name = R.string.display)

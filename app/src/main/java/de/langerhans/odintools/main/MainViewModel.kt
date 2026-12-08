@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.langerhans.odintools.R
 import de.langerhans.odintools.data.SharedPrefsRepo
+import de.langerhans.odintools.models.ButtonAction
 import de.langerhans.odintools.models.ControllerStyle
 import de.langerhans.odintools.models.ControllerStyle.Disconnect
 import de.langerhans.odintools.models.ControllerStyle.Odin
@@ -180,6 +181,72 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun buttonActionClicked(setting: String) {
+        _uiState.update {
+            it.copy(
+                showButtonActionDialog = true,
+                currentButtonSetting = setting,
+                currentButtonAction = actionFor(setting).id,
+            )
+        }
+    }
+
+    fun buttonActionDialogDismissed() {
+        _uiState.update {
+            it.copy(showButtonActionDialog = false)
+        }
+    }
+
+    fun selectButtonAction(action: ButtonAction) {
+        val setting = _uiState.value.currentButtonSetting
+        if (setting.isEmpty()) return
+
+        if (action == ButtonAction.CUSTOM) {
+            _uiState.update {
+                it.copy(
+                    showButtonActionDialog = false,
+                    showRemapButtonDialog = true,
+                    currentButtonKeyCode = executor.getIntSystemSetting(setting, 0),
+                )
+            }
+            return
+        }
+
+        setAction(setting, action)
+        // Keep the physical button on its default gamepad key code so the
+        // accessibility key filter can still see M1/M2. A stale vendor remap
+        // (e.g. 120 from an earlier attempt) would hide the button from us.
+        val defaultKeyCode = getDefaultKeyCode(setting)
+        executor.setIntSystemSetting(setting, defaultKeyCode)
+        setKeyCode(setting, defaultKeyCode)
+
+        _uiState.update {
+            it.copy(showButtonActionDialog = false)
+        }
+    }
+
+    private fun actionFor(setting: String): ButtonAction {
+        return ButtonAction.getById(
+            if (setting == SettingsRepo.KEY_CUSTOM_M1_VALUE) prefs.m1Action else prefs.m2Action,
+        )
+    }
+
+    private fun setAction(setting: String, action: ButtonAction) {
+        if (setting == SettingsRepo.KEY_CUSTOM_M1_VALUE) {
+            prefs.m1Action = action.id
+        } else {
+            prefs.m2Action = action.id
+        }
+    }
+
+    private fun setKeyCode(setting: String, keyCode: Int) {
+        if (setting == SettingsRepo.KEY_CUSTOM_M1_VALUE) {
+            prefs.m1KeyCode = keyCode
+        } else {
+            prefs.m2KeyCode = keyCode
+        }
+    }
+
     fun remapButtonClicked(setting: String) {
         _uiState.update {
             it.copy(
@@ -209,6 +276,8 @@ class MainViewModel @Inject constructor(
     fun resetButtonKeyCode(setting: String) {
         val newValue: Int = getDefaultKeyCode(setting)
         executor.setIntSystemSetting(setting, newValue)
+        setAction(setting, ButtonAction.NONE)
+        setKeyCode(setting, newValue)
         _uiState.update {
             it.copy(showRemapButtonDialog = false)
         }
@@ -216,6 +285,8 @@ class MainViewModel @Inject constructor(
 
     fun saveButtonKeyCode(setting: String, newValue: Int) {
         executor.setIntSystemSetting(setting, newValue)
+        setAction(setting, ButtonAction.CUSTOM)
+        setKeyCode(setting, newValue)
         _uiState.update {
             it.copy(showRemapButtonDialog = false)
         }

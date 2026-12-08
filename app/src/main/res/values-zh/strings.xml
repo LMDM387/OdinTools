@@ -69,6 +69,17 @@
     <string name="m1Button">M1 按键</string>
     <string name="m2Button">M2 按键</string>
     <string name="pressAnyButton">按下任意按键</string>
+    <string name="screenshot">截图</string>
+    <string name="switchApp">切换应用</string>
+    <string name="buttonAction">按键动作</string>
+    <string name="buttonActionDescription">选择该按键触发的动作</string>
+    <string name="actionNone">无动作</string>
+    <string name="actionCustom">自定义键码…</string>
+    <string name="screenshotSaved">截图已保存</string>
+    <string name="screenshotFailed">截图失败</string>
+    <string name="screenshotFailedText">无法截取屏幕</string>
+    <string name="screenshotChannelName">截图</string>
+    <string name="screenshotChannelDescription">截图保存结果通知</string>
     <string name="setDefault">设为默认</string>
 
     <string name="battery">电池</string>
