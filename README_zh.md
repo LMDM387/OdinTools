@@ -7,7 +7,7 @@
 
 Fork 自：**[OdinTools-1.3.1](https://github.com/langerhans/OdinTools/releases/latest)**
 
-最新版本：**[1.3.2](https://github.com/langerhans/OdinTools/releases/latest)**
+最新版本：**[1.3.2](https://github.com/LMDM387/OdinTools/releases/latest)**
 
 本版本与原版签名不同，安装前需要先卸载原版。
 
