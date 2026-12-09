@@ -3,10 +3,10 @@ package de.langerhans.odintools.main
 import android.view.KeyEvent
 import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.langerhans.odintools.R
 import de.langerhans.odintools.data.SharedPrefsRepo
-import de.langerhans.odintools.models.ButtonAction
 import de.langerhans.odintools.models.ControllerStyle
 import de.langerhans.odintools.models.ControllerStyle.Disconnect
 import de.langerhans.odintools.models.ControllerStyle.Odin
@@ -17,12 +17,15 @@ import de.langerhans.odintools.models.L2R2Style.Both
 import de.langerhans.odintools.models.L2R2Style.Digital
 import de.langerhans.odintools.tools.DeviceType.ODIN2
 import de.langerhans.odintools.tools.DeviceUtils
+import de.langerhans.odintools.tools.NativeKeylayoutRepo
 import de.langerhans.odintools.tools.SettingsRepo
 import de.langerhans.odintools.tools.ShellExecutor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,6 +37,7 @@ class MainViewModel @Inject constructor(
     private val executor: ShellExecutor,
     private val settings: SettingsRepo,
     private val prefs: SharedPrefsRepo,
+    private val nativeKeylayout: NativeKeylayoutRepo,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainUiModel())
@@ -181,72 +185,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun buttonActionClicked(setting: String) {
-        _uiState.update {
-            it.copy(
-                showButtonActionDialog = true,
-                currentButtonSetting = setting,
-                currentButtonAction = actionFor(setting).id,
-            )
-        }
-    }
-
-    fun buttonActionDialogDismissed() {
-        _uiState.update {
-            it.copy(showButtonActionDialog = false)
-        }
-    }
-
-    fun selectButtonAction(action: ButtonAction) {
-        val setting = _uiState.value.currentButtonSetting
-        if (setting.isEmpty()) return
-
-        if (action == ButtonAction.CUSTOM) {
-            _uiState.update {
-                it.copy(
-                    showButtonActionDialog = false,
-                    showRemapButtonDialog = true,
-                    currentButtonKeyCode = executor.getIntSystemSetting(setting, 0),
-                )
-            }
-            return
-        }
-
-        setAction(setting, action)
-        // Keep the physical button on its default gamepad key code so the
-        // accessibility key filter can still see M1/M2. A stale vendor remap
-        // (e.g. 120 from an earlier attempt) would hide the button from us.
-        val defaultKeyCode = getDefaultKeyCode(setting)
-        executor.setIntSystemSetting(setting, defaultKeyCode)
-        setKeyCode(setting, defaultKeyCode)
-
-        _uiState.update {
-            it.copy(showButtonActionDialog = false)
-        }
-    }
-
-    private fun actionFor(setting: String): ButtonAction {
-        return ButtonAction.getById(
-            if (setting == SettingsRepo.KEY_CUSTOM_M1_VALUE) prefs.m1Action else prefs.m2Action,
-        )
-    }
-
-    private fun setAction(setting: String, action: ButtonAction) {
-        if (setting == SettingsRepo.KEY_CUSTOM_M1_VALUE) {
-            prefs.m1Action = action.id
-        } else {
-            prefs.m2Action = action.id
-        }
-    }
-
-    private fun setKeyCode(setting: String, keyCode: Int) {
-        if (setting == SettingsRepo.KEY_CUSTOM_M1_VALUE) {
-            prefs.m1KeyCode = keyCode
-        } else {
-            prefs.m2KeyCode = keyCode
-        }
-    }
-
     fun remapButtonClicked(setting: String) {
         _uiState.update {
             it.copy(
@@ -276,8 +214,6 @@ class MainViewModel @Inject constructor(
     fun resetButtonKeyCode(setting: String) {
         val newValue: Int = getDefaultKeyCode(setting)
         executor.setIntSystemSetting(setting, newValue)
-        setAction(setting, ButtonAction.NONE)
-        setKeyCode(setting, newValue)
         _uiState.update {
             it.copy(showRemapButtonDialog = false)
         }
@@ -285,11 +221,62 @@ class MainViewModel @Inject constructor(
 
     fun saveButtonKeyCode(setting: String, newValue: Int) {
         executor.setIntSystemSetting(setting, newValue)
-        setAction(setting, ButtonAction.CUSTOM)
-        setKeyCode(setting, newValue)
         _uiState.update {
             it.copy(showRemapButtonDialog = false)
         }
+    }
+
+    fun nativeScreenshotClicked() {
+        _uiState.update {
+            it.copy(showNativeScreenshotDialog = true, nativeScreenshotBusy = true)
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val installed = nativeKeylayout.isInstalled()
+            _uiState.update {
+                it.copy(nativeScreenshotInstalled = installed, nativeScreenshotBusy = false)
+            }
+        }
+    }
+
+    fun nativeScreenshotDialogDismissed() {
+        if (_uiState.value.nativeScreenshotBusy) return
+        _uiState.update {
+            it.copy(showNativeScreenshotDialog = false)
+        }
+    }
+
+    fun installNativeScreenshot() {
+        _uiState.update {
+            it.copy(nativeScreenshotBusy = true)
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val installed = nativeKeylayout.install()
+            _uiState.update {
+                it.copy(
+                    nativeScreenshotInstalled = installed && nativeKeylayout.isInstalled(),
+                    nativeScreenshotBusy = false,
+                )
+            }
+        }
+    }
+
+    fun uninstallNativeScreenshot() {
+        _uiState.update {
+            it.copy(nativeScreenshotBusy = true)
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            nativeKeylayout.uninstall()
+            _uiState.update {
+                it.copy(
+                    nativeScreenshotInstalled = nativeKeylayout.isInstalled(),
+                    nativeScreenshotBusy = false,
+                )
+            }
+        }
+    }
+
+    fun rebootDevice() {
+        nativeKeylayout.reboot()
     }
 
     fun updateVideoOutputOverridePreference(newValue: Boolean) {

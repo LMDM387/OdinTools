@@ -7,7 +7,7 @@
 
 Fork 自：**[OdinTools-1.3.1](https://github.com/langerhans/OdinTools/releases/latest)**
 
-最新版本：**[1.3.2](https://github.com/langerhans/OdinTools/releases/latest)**
+最新版本：**[1.3.3](https://github.com/LMDM387/OdinTools/releases/latest)**
 
 本版本与原版签名不同，安装前需要先卸载原版。
 
@@ -25,7 +25,7 @@ Fork 自：**[OdinTools-1.3.1](https://github.com/langerhans/OdinTools/releases/
 #### 按键工具
 - 单击 Home 键设置：开启后单击一次 Home 键即可回到主屏幕，无需双击。
 - M1、M2 按键可重映射为其他手柄按键。
-- M1、M2 可设置为“截图”和“切换应用”（本 fork 新增，见下）。
+- **切换应用**：在 M1/M2 的“重新映射按键”对话框里选择“切换应用”，会把按键映射为 `KEYCODE_APP_SWITCH`（187），由系统原生打开最近任务，不经过无障碍服务。
 
 #### 其他
 - 显示饱和度设置：立即生效，重启后仍会应用；首次解锁后需要几秒才会生效。
@@ -33,23 +33,35 @@ Fork 自：**[OdinTools-1.3.1](https://github.com/langerhans/OdinTools/releases/
 - 按设定的电量区间自动开启 / 关闭充电分离。
 
 ### 相比原版新增的功能
-- **M1 / M2 按键映射为截图与切换应用：**
-  - M1 → 截图：保存到 `Pictures/Screenshots`，完成后发送通知，点击通知可直接打开图片；
-  - M2 → 切换应用：打开最近任务；
-  - 可在 OdinTools 的“按键”页面为 M1/M2 选择：无动作 / 截图 / 切换应用 / 自定义键码；
-  - 截图基于无障碍按键过滤 + 截图权限（PServer）实现，需要保持无障碍服务开启。
+
+- **M1/M2 → 切换应用（不使用无障碍）**
+  - 在 M1/M2 的“重新映射按键”对话框中选择“切换应用”，会向厂商重映射设置写入 `KEYCODE_APP_SWITCH`（187）。
+  - 按键由系统原生处理并打开最近任务，不经过无障碍服务。
+
+- **M1 → 系统级截图（实验，不使用无障碍）**
+  - 打开 OdinTools → 按键 → 实验性 → 系统级截图。
+  - 点“安装”会在 `/data/system/devices` 写入输入设备覆盖（idc 文件 + 自定义 keylayout，同时支持 Odin 与 Xbox 两种手柄模式），并把 M1 映射为 `VOLUME_UP`，重启后生效。
+  - 点“卸载”会删除覆盖并把 M1 改回默认键码，重启后完全恢复。
+  - 不修改 `/system`，两个功能都不使用无障碍服务。
+  - 如果安装后手柄行为异常，卸载并重启即可恢复。
+
 - 加入中文界面。
 
 ### 联系
+
 如有问题，请通过 Issues 反馈。
 
 ### 兼容性
+
 本应用已在 Odin 2 固件 **1.0.0.355** 上测试通过。AYN 后续可能不再更新系统；如果程序接口发生变化，应用会给出相应提示。
 
 ### 截图
+
 #### 主界面
 ![image](docs/main.png)
+
 #### 截图功能
 ![image](docs/Screenshot.png)
+
 #### 电池充电分离
 ![image](docs/power.png)

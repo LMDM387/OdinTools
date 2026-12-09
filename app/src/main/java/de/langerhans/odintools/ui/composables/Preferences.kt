@@ -55,12 +55,10 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import de.langerhans.odintools.R
 import de.langerhans.odintools.main.CheckboxPreferenceUiModel
-import de.langerhans.odintools.models.ButtonAction
 import de.langerhans.odintools.models.ControllerStyle
 import de.langerhans.odintools.models.L2R2Style
 import de.langerhans.odintools.ui.theme.Typography
@@ -311,38 +309,56 @@ fun VibrationPreferenceDialog(initialValue: Int, onCancel: () -> Unit, onSave: (
 }
 
 @Composable
-fun ButtonActionDialog(currentAction: String, onSelect: (ButtonAction) -> Unit, onDismiss: () -> Unit) {
-    val options = listOf(
-        ButtonAction.NONE to R.string.actionNone,
-        ButtonAction.SCREENSHOT to R.string.screenshot,
-        ButtonAction.APP_SWITCH to R.string.switchApp,
-        ButtonAction.CUSTOM to R.string.actionCustom,
-    )
-
+fun NativeScreenshotDialog(
+    installed: Boolean,
+    busy: Boolean,
+    onInstall: () -> Unit,
+    onUninstall: () -> Unit,
+    onReboot: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = stringResource(id = R.string.buttonAction))
+            Text(text = stringResource(id = R.string.nativeScreenshot))
         },
         text = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                options.forEach { (action, labelRes) ->
-                    TextButton(
-                        onClick = { onSelect(action) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(id = labelRes) +
-                                if (action.id == currentAction) "  ✓" else "",
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Start,
-                        )
-                    }
+            Column {
+                Text(
+                    text = stringResource(
+                        id = if (installed) {
+                            R.string.nativeScreenshotInstalled
+                        } else {
+                            R.string.nativeScreenshotWarning
+                        },
+                    ),
+                )
+                if (busy) {
+                    Spacer(modifier = Modifier.padding(8.dp))
+                    Text(text = stringResource(id = R.string.nativeScreenshotBusy))
                 }
             }
         },
         confirmButton = {
-            DialogButton(text = stringResource(id = R.string.cancel), onClick = onDismiss)
+            Row {
+                if (installed) {
+                    TextButton(onClick = onUninstall, enabled = !busy) {
+                        Text(text = stringResource(id = R.string.nativeScreenshotUninstall))
+                    }
+                    TextButton(onClick = onReboot, enabled = !busy) {
+                        Text(text = stringResource(id = R.string.rebootNow))
+                    }
+                } else {
+                    TextButton(onClick = onInstall, enabled = !busy) {
+                        Text(text = stringResource(id = R.string.nativeScreenshotInstall))
+                    }
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !busy) {
+                Text(text = stringResource(id = R.string.cancel))
+            }
         },
     )
 }
@@ -392,6 +408,10 @@ fun RemapButtonDialog(initialValue: Int, onCancel: () -> Unit, onReset: () -> Un
                     text = KeyEvent.keyCodeToString(userValue),
                     style = MaterialTheme.typography.bodyLarge,
                 )
+                Spacer(modifier = Modifier.padding(8.dp))
+                TextButton(onClick = { userValue = KeyEvent.KEYCODE_APP_SWITCH }) {
+                    Text(text = stringResource(id = R.string.switchApp))
+                }
                 Spacer(modifier = Modifier.padding(12.dp))
                 // Buttons
                 Row(

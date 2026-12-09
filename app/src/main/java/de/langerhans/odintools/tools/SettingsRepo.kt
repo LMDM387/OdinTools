@@ -10,15 +10,10 @@ class SettingsRepo @Inject constructor(
     fun applyRequiredSettings() {
         enableA11yService()
         grantAllAppsPermission()
-        grantNotificationPermission()
         // Don't add to whitelist on debug builds, otherwise even Android Studio can't kill the app
         if (!BuildConfig.DEBUG) {
             addOdinToolsToWhitelist()
         }
-    }
-
-    private fun grantNotificationPermission() {
-        executor.executeAsRoot("pm grant $PACKAGE android.permission.POST_NOTIFICATIONS")
     }
 
     private fun enableA11yService() {

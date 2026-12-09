@@ -31,9 +31,9 @@ import de.langerhans.odintools.appsettings.AppOverrideListScreen
 import de.langerhans.odintools.appsettings.AppOverridesScreen
 import de.langerhans.odintools.tools.DeviceType.ODIN2
 import de.langerhans.odintools.tools.SettingsRepo
-import de.langerhans.odintools.ui.composables.ButtonActionDialog
 import de.langerhans.odintools.ui.composables.ChargeLimitPreferenceDialog
 import de.langerhans.odintools.ui.composables.CheckBoxDialogPreference
+import de.langerhans.odintools.ui.composables.NativeScreenshotDialog
 import de.langerhans.odintools.ui.composables.NotAnOdinDialog
 import de.langerhans.odintools.ui.composables.OdinTopAppBar
 import de.langerhans.odintools.ui.composables.PServerNotAvailableDialog
@@ -138,11 +138,14 @@ fun SettingsScreen(viewModel: MainViewModel = hiltViewModel(), navigateToOverrid
         )
     }
 
-    if (uiState.showButtonActionDialog) {
-        ButtonActionDialog(
-            currentAction = uiState.currentButtonAction,
-            onSelect = { viewModel.selectButtonAction(it) },
-            onDismiss = { viewModel.buttonActionDialogDismissed() },
+    if (uiState.showNativeScreenshotDialog) {
+        NativeScreenshotDialog(
+            installed = uiState.nativeScreenshotInstalled,
+            busy = uiState.nativeScreenshotBusy,
+            onInstall = { viewModel.installNativeScreenshot() },
+            onUninstall = { viewModel.uninstallNativeScreenshot() },
+            onReboot = { viewModel.rebootDevice() },
+            onDismiss = { viewModel.nativeScreenshotDialogDismissed() },
         )
     }
 
@@ -225,16 +228,24 @@ fun SettingsScreen(viewModel: MainViewModel = hiltViewModel(), navigateToOverrid
                 TriggerPreference(
                     icon = R.drawable.ic_gamepad,
                     title = R.string.m1Button,
-                    description = R.string.buttonActionDescription,
+                    description = R.string.remapButtonDescription,
                 ) {
-                    viewModel.buttonActionClicked(SettingsRepo.KEY_CUSTOM_M1_VALUE)
+                    viewModel.remapButtonClicked(SettingsRepo.KEY_CUSTOM_M1_VALUE)
                 }
                 TriggerPreference(
                     icon = R.drawable.ic_gamepad,
                     title = R.string.m2Button,
-                    description = R.string.buttonActionDescription,
+                    description = R.string.remapButtonDescription,
                 ) {
-                    viewModel.buttonActionClicked(SettingsRepo.KEY_CUSTOM_M2_VALUE)
+                    viewModel.remapButtonClicked(SettingsRepo.KEY_CUSTOM_M2_VALUE)
+                }
+                SettingsHeader(R.string.experimental)
+                TriggerPreference(
+                    icon = R.drawable.ic_file_save,
+                    title = R.string.nativeScreenshot,
+                    description = R.string.nativeScreenshotDescription,
+                ) {
+                    viewModel.nativeScreenshotClicked()
                 }
             }
             SettingsHeader(name = R.string.display)

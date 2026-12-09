@@ -2,9 +2,7 @@ package de.langerhans.odintools.data
 
 import android.content.Context
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import android.view.KeyEvent
 import dagger.hilt.android.qualifiers.ApplicationContext
-import de.langerhans.odintools.models.ButtonAction
 import de.langerhans.odintools.models.ControllerStyle
 import de.langerhans.odintools.models.L2R2Style
 import javax.inject.Inject
@@ -22,22 +20,6 @@ class SharedPrefsRepo @Inject constructor(
     var disabledL2r2Style
         get() = prefs.getString(KEY_DISABLED_L2R2_STYLE, null)
         set(value) = prefs.edit().putString(KEY_DISABLED_L2R2_STYLE, value).apply()
-
-    var m1Action: String
-        get() = prefs.getString(KEY_M1_ACTION, ButtonAction.NONE.id) ?: ButtonAction.NONE.id
-        set(value) = prefs.edit().putString(KEY_M1_ACTION, value).apply()
-
-    var m2Action: String
-        get() = prefs.getString(KEY_M2_ACTION, ButtonAction.NONE.id) ?: ButtonAction.NONE.id
-        set(value) = prefs.edit().putString(KEY_M2_ACTION, value).apply()
-
-    var m1KeyCode: Int
-        get() = prefs.getInt(KEY_M1_KEYCODE, KeyEvent.KEYCODE_BUTTON_C)
-        set(value) = prefs.edit().putInt(KEY_M1_KEYCODE, value).apply()
-
-    var m2KeyCode: Int
-        get() = prefs.getInt(KEY_M2_KEYCODE, KeyEvent.KEYCODE_BUTTON_Z)
-        set(value) = prefs.edit().putInt(KEY_M2_KEYCODE, value).apply()
 
     var saturationOverride
         get() = prefs.getFloat(KEY_SATURATION_OVERRIDE, 1.0f)
@@ -137,10 +119,6 @@ class SharedPrefsRepo @Inject constructor(
 
         private const val KEY_DISABLED_CONTROLLER_STYLE = "disabled_controller_style"
         private const val KEY_DISABLED_L2R2_STYLE = "disabled_l2r2_style"
-        private const val KEY_M1_ACTION = "m1_action"
-        private const val KEY_M2_ACTION = "m2_action"
-        private const val KEY_M1_KEYCODE = "m1_keycode"
-        private const val KEY_M2_KEYCODE = "m2_keycode"
         private const val KEY_SATURATION_OVERRIDE = "saturation_override"
         private const val KEY_VIBRATION_STRENGTH = "vibration_strength"
         private const val KEY_APP_OVERRIDE_ENABLED = "app_override_enabled"

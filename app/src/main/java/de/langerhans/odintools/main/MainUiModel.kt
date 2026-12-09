@@ -38,8 +38,9 @@ data class MainUiModel(
     val currentButtonSetting: String = "",
     val currentButtonKeyCode: Int = 0,
 
-    val showButtonActionDialog: Boolean = false,
-    val currentButtonAction: String = "",
+    val showNativeScreenshotDialog: Boolean = false,
+    val nativeScreenshotInstalled: Boolean = false,
+    val nativeScreenshotBusy: Boolean = false,
 
     val showChargeLimitDialog: Boolean = false,
     val chargeLimitEnabled: Boolean = false,
